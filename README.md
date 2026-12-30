@@ -26,3 +26,19 @@ supplied. `--loud` applies to these greetings wherever the flag appears.
 
     python3 app.py '' Ann '   ' Bob
     python3 app.py '' '   '
+
+Use `--from FILE` to read UTF-8 names, one per line. With this option,
+each name gets its own greeting, including command-line names. Without
+this option, command-line names still share one greeting. Command-line names
+come first, followed by file names in file order, wherever `--from FILE`
+appears. `--loud` applies to both sources wherever the flag appears.
+Unix and Windows line endings are removed; other spacing is preserved.
+Blank names are skipped, and if both sources are empty or blank, the
+program greets the world.
+
+    python3 app.py --from names.txt
+    python3 app.py Ann --from names.txt Bob --loud
+
+An unreadable file or a missing filename after `--from` produces a
+diagnostic on standard error and exit code 2, with no greetings, even
+when command-line names were supplied.
