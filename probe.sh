@@ -29,3 +29,22 @@ show --from "$fixtures/names.txt" Ann --loud Bob
 show --from "$fixtures/blank.txt"
 show Ann --from "$fixtures/missing.txt"
 show Ann --from
+show --once "$fixtures/history.txt" Ann Bob Ann
+show --once "$fixtures/history.txt" Ann Bob
+show Bob --from "$fixtures/names.txt" --once "$fixtures/history.txt" --loud
+show Bob --from "$fixtures/names.txt" --once "$fixtures/history.txt" --loud
+line_break_name=$(printf 'Ann\nBob')
+show --once "$fixtures/line-break-history.txt" "$line_break_name"
+show --once "$fixtures/line-break-history.txt" "$line_break_name"
+show --once "$fixtures/concurrent-history.txt" Ann &
+show --once "$fixtures/concurrent-history.txt" Ann Bob &
+wait
+show --once "$fixtures/concurrent-history.txt" Ann Bob
+printf '\000"Ann"\n' > "$fixtures/nul-history.txt"
+printf '\000"Ann"\nAnn\n' > "$fixtures/nul-names.txt"
+show --once "$fixtures/nul-history.txt" --from "$fixtures/nul-names.txt"
+show --once "$fixtures/nul-history.txt" --from "$fixtures/nul-names.txt"
+mkdir -p "$fixtures/actual/sub" "$fixtures/base"
+ln -s "$fixtures/actual/sub" "$fixtures/base/link"
+show --once "$fixtures/base/link/../history.txt" Ann
+show --once "$fixtures/actual/history.txt" Ann Bob

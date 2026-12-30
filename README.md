@@ -46,3 +46,40 @@ program greets the world.
 An unreadable file or a missing filename after `--from` produces a
 diagnostic on standard error and exit code 2, with no greetings, even
 when command-line names were supplied.
+
+Use `--once FILE` to keep persistent UTF-8 greeting history. Only supplied
+names absent from that history are greeted. Duplicates are included once,
+in first occurrence order, with command-line names before `--from` names.
+Matching is exact: casing and meaningful spacing are preserved. `--loud`
+uppercases the greeting but leaves recorded names unchanged.
+
+    python3 app.py --once history.txt Ann Bob Ann
+    python3 app.py --once history.txt Ann Bob
+    python3 app.py Bob --from names.txt --once history.txt --loud
+
+The first command creates a missing history file and records Ann and Bob
+on separate lines. The second prints nothing and exits successfully.
+With `--once`, empty or already greeted input also prints nothing, with
+exit code 0. Existing history is retained when new names are added.
+History read, creation, or update failures produce a diagnostic on standard
+error and exit code 2, with no greeting. Updates are written to a temporary
+file beside the history and then replaced, preserving prior history if a
+write fails; the history directory must allow creating and replacing files.
+
+Concurrent runs serialize the complete history update using a POSIX advisory
+lock on the resolved containing directory, so successful updates retain all names and
+only one run greets a shared name. This requires POSIX `fcntl` file locking;
+histories in the same directory share a lock. History must be a regular file.
+Paths containing symlinks and `..` resolve before locking. History reads,
+temporary files, replacement, and cleanup stay anchored to that locked directory,
+even if its pathname is renamed or replaced during a run.
+Ordinary histories remain plain UTF-8 lines, including literal NUL-prefixed
+names from `--from`. When a name contains a carriage return, newline, or a
+surrogate character, the history migrates to JSON strings, one per line,
+following a binary format marker (byte FF and `greeting-history-v1` plus LF).
+The marker cannot collide with valid UTF-8 legacy history. Existing names
+retain their exact meaning through migration and subsequent runs.
+
+    name=$(printf 'Ann\nBob')
+    python3 app.py --once history.txt "$name"
+    python3 app.py --once history.txt "$name"
