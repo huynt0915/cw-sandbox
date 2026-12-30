@@ -17,19 +17,27 @@ class Greeting(unittest.TestCase):
     def test_command_line_greetings(self):
         cases = [
             ([], 'Hello, world!\n'),
-            (['Ann', 'bOB'], 'Hello, Ann!\nHello, bOB!\n'),
+            (['Ann'], 'Hello, Ann!\n'),
+            (['Ann', 'Bob'], 'Hello, Ann and Bob!\n'),
+            (['Ann', 'bOB'], 'Hello, Ann and bOB!\n'),
+            (['Ann', 'Bob', 'Cam'], 'Hello, Ann, Bob and Cam!\n'),
+            (['Cam', 'aNN', 'bOB', 'Dee'], 'Hello, Cam, aNN, bOB and Dee!\n'),
             (['--loud', 'Ann'], 'HELLO, ANN!\n'),
-            (['--loud', 'Ann', 'Bob'], 'HELLO, ANN!\nHELLO, BOB!\n'),
-            (['Ann', '--loud', 'Bob'], 'HELLO, ANN!\nHELLO, BOB!\n'),
-            (['Ann', 'Bob', '--loud'], 'HELLO, ANN!\nHELLO, BOB!\n'),
+            (['Ann', '--loud'], 'HELLO, ANN!\n'),
+            (['--loud', 'Ann', 'Bob'], 'HELLO, ANN AND BOB!\n'),
+            (['Ann', '--loud', 'Bob'], 'HELLO, ANN AND BOB!\n'),
+            (['Ann', 'Bob', '--loud'], 'HELLO, ANN AND BOB!\n'),
+            (['--loud', 'Ann', 'bOB', 'Cam'], 'HELLO, ANN, BOB AND CAM!\n'),
+            (['Ann', '--loud', 'bOB', 'Cam'], 'HELLO, ANN, BOB AND CAM!\n'),
+            (['Ann', 'bOB', 'Cam', '--loud'], 'HELLO, ANN, BOB AND CAM!\n'),
             (['--loud'], 'HELLO, WORLD!\n'),
             (['', 'Ann', ' \t\n', ' bOB ', ''],
-             'Hello, Ann!\nHello,  bOB !\n'),
+             'Hello, Ann and  bOB !\n'),
             ([''], 'Hello, world!\n'),
             (['', ' \t\n'], 'Hello, world!\n'),
         ]
         for names, expected in [
-            (['', 'Ann', ' \t', ' bOB '], 'HELLO, ANN!\nHELLO,  BOB !\n'),
+            (['', 'Ann', ' \t', ' bOB '], 'HELLO, ANN AND  BOB !\n'),
             (['', ' \t\n'], 'HELLO, WORLD!\n'),
         ]:
             for position in range(len(names) + 1):
