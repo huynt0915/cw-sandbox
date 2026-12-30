@@ -24,7 +24,11 @@ def main(arguments):
     if filename is not None:
         try:
             with open(filename, encoding='utf-8') as source:
-                file_names = [line.rstrip('\r\n') for line in source]
+                file_names = []
+                for index, line in enumerate(source):
+                    if index == 0:
+                        line = line.removeprefix('\ufeff')
+                    file_names.append(line.rstrip('\r\n'))
         except (OSError, UnicodeError, ValueError) as error:
             print('Cannot read %s: %s' % (filename, error), file=sys.stderr)
             return 2
