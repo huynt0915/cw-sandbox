@@ -11,3 +11,14 @@ show Ann Bob --loud
 show --loud
 show '' Ann '   ' Bob
 show '' '   '
+fixtures=$(mktemp -d) || exit 1
+trap 'rm -rf "$fixtures"' EXIT HUP INT TERM
+printf 'Cy\r\n\r\n \t\r\n Dee \r\n' > "$fixtures/names.txt"
+printf '\n \t\n' > "$fixtures/blank.txt"
+show --from "$fixtures/names.txt"
+show Ann --from "$fixtures/names.txt" Bob
+show --loud --from "$fixtures/names.txt"
+show --from "$fixtures/names.txt" Ann --loud Bob
+show --from "$fixtures/blank.txt"
+show Ann --from "$fixtures/missing.txt"
+show Ann --from

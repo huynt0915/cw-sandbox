@@ -1,4 +1,4 @@
-"""Greets the supplied names in one line: python3 app.py Ann Bob"""
+"""Greet command-line names and names from an optional text file."""
 import sys
 
 
@@ -6,12 +6,36 @@ def greet(name):
     return 'Hello, %s!' % name
 
 
+def main(arguments):
+    loud = False
+    names = []
+    filename = None
+    arguments = iter(arguments)
+    for argument in arguments:
+        if argument == '--loud':
+            loud = True
+        elif argument == '--from':
+            filename = next(arguments, None)
+            if filename is None or filename in ('--loud', '--from'):
+                print('--from requires a filename', file=sys.stderr)
+                return 2
+        elif argument.strip():
+            names.append(argument)
+    if filename is not None:
+        try:
+            with open(filename, encoding='utf-8') as source:
+                file_names = [line.rstrip('\r\n') for line in source]
+        except (OSError, UnicodeError, ValueError) as error:
+            print('Cannot read %s: %s' % (filename, error), file=sys.stderr)
+            return 2
+        names.extend(name for name in file_names if name.strip())
+    elif len(names) > 1:
+        names = [', '.join(names[:-1]) + ' and ' + names[-1]]
+    for name in names or ['world']:
+        greeting = greet(name)
+        print(greeting.upper() if loud else greeting)
+    return 0
+
+
 if __name__ == '__main__':
-    loud = '--loud' in sys.argv[1:]
-    names = [name for name in sys.argv[1:] if name != '--loud' and name.strip()]
-    if len(names) > 1:
-        name = ', '.join(names[:-1]) + ' and ' + names[-1]
-    else:
-        name = (names or ['world'])[0]
-    greeting = greet(name)
-    print(greeting.upper() if loud else greeting)
+    sys.exit(main(sys.argv[1:]))
