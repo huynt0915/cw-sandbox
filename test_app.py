@@ -10,6 +10,10 @@ class Greeting(unittest.TestCase):
     def test_a_name_is_greeted(self):
         self.assertEqual(app.greet('Ann'), 'Hello, Ann!')
 
+    def test_direct_greetings_preserve_blank_names(self):
+        self.assertEqual(app.greet(''), 'Hello, !')
+        self.assertEqual(app.greet(' \t'), 'Hello,  \t!')
+
     def test_command_line_greetings(self):
         cases = [
             ([], 'Hello, world!\n'),
@@ -19,7 +23,18 @@ class Greeting(unittest.TestCase):
             (['Ann', '--loud', 'Bob'], 'HELLO, ANN!\nHELLO, BOB!\n'),
             (['Ann', 'Bob', '--loud'], 'HELLO, ANN!\nHELLO, BOB!\n'),
             (['--loud'], 'HELLO, WORLD!\n'),
+            (['', 'Ann', ' \t\n', ' bOB ', ''],
+             'Hello, Ann!\nHello,  bOB !\n'),
+            ([''], 'Hello, world!\n'),
+            (['', ' \t\n'], 'Hello, world!\n'),
         ]
+        for names, expected in [
+            (['', 'Ann', ' \t', ' bOB '], 'HELLO, ANN!\nHELLO,  BOB !\n'),
+            (['', ' \t\n'], 'HELLO, WORLD!\n'),
+        ]:
+            for position in range(len(names) + 1):
+                arguments = names[:position] + ['--loud'] + names[position:]
+                cases.append((arguments, expected))
         for arguments, expected in cases:
             with self.subTest(arguments=arguments):
                 result = subprocess.run(

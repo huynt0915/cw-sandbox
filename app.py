@@ -8,7 +8,7 @@ def greet(name):
 
 if __name__ == '__main__':
     loud = '--loud' in sys.argv[1:]
-    names = [name for name in sys.argv[1:] if name != '--loud']
+    names = [name for name in sys.argv[1:] if name != '--loud' and name.strip()]
     for name in names or ['world']:
         greeting = greet(name)
         print(greeting.upper() if loud else greeting)

@@ -8,3 +8,5 @@ show --loud Ann
 show Ann --loud Bob
 show Ann Bob --loud
 show --loud
+show '' Ann '   ' Bob
+show '' '   '
