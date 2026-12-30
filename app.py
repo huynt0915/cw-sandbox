@@ -29,7 +29,7 @@ def main(arguments):
             print('Cannot read %s: %s' % (filename, error), file=sys.stderr)
             return 2
         names.extend(name for name in file_names if name.strip())
-    elif len(names) > 1:
+    if len(names) > 1:
         names = [', '.join(names[:-1]) + ' and ' + names[-1]]
     for name in names or ['world']:
         greeting = greet(name)
