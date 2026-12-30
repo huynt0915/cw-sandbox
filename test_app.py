@@ -14,6 +14,17 @@ class Greeting(unittest.TestCase):
         self.assertEqual(app.greet(''), 'Hello, !')
         self.assertEqual(app.greet(' \t'), 'Hello,  \t!')
 
+    def test_group_greetings_are_documented_and_probed(self):
+        project = Path(app.__file__).resolve().parent
+        readme = (project / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('`python3 app.py Ann Bob` prints `Hello, Ann and Bob!`', readme)
+        self.assertIn(
+            '`python3 app.py Ann Bob Cam` prints `Hello, Ann, Bob and Cam!`',
+            readme,
+        )
+        probe_lines = (project / 'probe.sh').read_text(encoding='utf-8').splitlines()
+        self.assertIn('show Ann Bob Cam', probe_lines)
+
     def test_command_line_greetings(self):
         cases = [
             ([], 'Hello, world!\n'),
