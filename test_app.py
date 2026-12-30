@@ -23,7 +23,7 @@ class Greeting(unittest.TestCase):
                 for position in range(3):
                     arguments = ['Dee', 'Eve']
                     arguments[position:position] = ['--from', str(source)]
-                    expected = 'Hello, Dee!\nHello, Eve!\nHello, Ann!\nHello,  bOB !\nHello, Cy!\n'
+                    expected = 'Hello, Dee, Eve, Ann,  bOB  and Cy!\n'
                     result = self.run_cli(arguments)
                     self.assertEqual((result.returncode, result.stdout, result.stderr),
                                      (0, expected, ''))
@@ -35,8 +35,31 @@ class Greeting(unittest.TestCase):
                         self.assertEqual((result.returncode, result.stdout, result.stderr),
                                          (0, expected.upper(), ''))
                 result = self.run_cli(['--from', str(source)])
-                self.assertEqual(result.stdout, 'Hello, Ann!\nHello,  bOB !\nHello, Cy!\n')
+                self.assertEqual(result.stdout, 'Hello, Ann,  bOB  and Cy!\n')
                 self.assertEqual((result.returncode, result.stderr), (0, ''))
+
+    def test_small_file_groups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'names.txt'
+            for contents, names, expected in (
+                ('Ann\n\nBob\n', [], 'Hello, Ann and Bob!\n'),
+                ('Bob\n', ['Ann'], 'Hello, Ann and Bob!\n'),
+                (' bOB \n\t\n', [], 'Hello,  bOB !\n'),
+            ):
+                source.write_text(contents, encoding='utf-8')
+                arguments = [*names, '--from', str(source)]
+                for position in range(len(arguments) + 1):
+                    if arguments[position - 1:position] == ['--from']:
+                        continue
+                    for flags in ([], ['--loud']):
+                        with self.subTest(contents=contents, names=names,
+                                          position=position, flags=flags):
+                            result = self.run_cli(arguments[:position] + flags
+                                                  + arguments[position:])
+                            self.assertEqual(
+                                (result.returncode, result.stdout, result.stderr),
+                                (0, expected.upper() if flags else expected, ''),
+                            )
 
     def test_empty_file_names(self):
         with tempfile.TemporaryDirectory() as directory:

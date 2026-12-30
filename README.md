@@ -27,9 +27,10 @@ supplied. `--loud` applies to these greetings wherever the flag appears.
     python3 app.py '' Ann '   ' Bob
     python3 app.py '' '   '
 
-Use `--from FILE` to read UTF-8 names, one per line. With this option,
-each name gets its own greeting, including command-line names. Without
-this option, command-line names still share one greeting. Command-line names
+Use `--from FILE` to read UTF-8 names, one per line. Multiple names share
+one group greeting whether supplied as arguments, from a file, or both.
+A file containing Ann and Bob on separate lines produces `Hello, Ann and Bob!`;
+adding Cam as a third line produces `Hello, Ann, Bob and Cam!`. Command-line names
 come first, followed by file names in file order, wherever `--from FILE`
 appears. `--loud` applies to both sources wherever the flag appears.
 Unix and Windows line endings are removed; other spacing is preserved.
