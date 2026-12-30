@@ -33,6 +33,9 @@ A file containing Ann and Bob on separate lines produces `Hello, Ann and Bob!`;
 adding Cam as a third line produces `Hello, Ann, Bob and Cam!`. Command-line names
 come first, followed by file names in file order, wherever `--from FILE`
 appears. `--loud` applies to both sources wherever the flag appears.
+An optional UTF-8 BOM at the start of a file is ignored. A BOM-only file
+counts as empty: command-line names are still greeted, or the world if none
+remain. U+FEFF characters elsewhere and in command-line names are preserved.
 Unix and Windows line endings are removed; other spacing is preserved.
 Blank names are skipped, and if both sources are empty or blank, the
 program greets the world.

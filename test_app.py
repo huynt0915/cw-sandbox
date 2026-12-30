@@ -17,7 +17,9 @@ class Greeting(unittest.TestCase):
     def test_file_greetings(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'names.txt'
-            for contents in (b'Ann\n\n \t\n bOB \nCy',
+            for contents in (b'\xef\xbb\xbfAnn\n\n \t\n bOB \nCy',
+                             b'\xef\xbb\xbfAnn\r\n\r\n \t\r\n bOB \r\nCy',
+                             b'Ann\n\n \t\n bOB \nCy',
                              b'Ann\r\n\r\n \t\r\n bOB \r\nCy'):
                 source.write_bytes(contents)
                 for position in range(3):
@@ -42,6 +44,8 @@ class Greeting(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'names.txt'
             for contents, names, expected in (
+                ('\ufeffAnn', [], 'Hello, Ann!\n'),
+                ('\ufeffAnn\n\nBob\n', [], 'Hello, Ann and Bob!\n'),
                 ('Ann\n\nBob\n', [], 'Hello, Ann and Bob!\n'),
                 ('Bob\n', ['Ann'], 'Hello, Ann and Bob!\n'),
                 (' bOB \n\t\n', [], 'Hello,  bOB !\n'),
@@ -64,8 +68,8 @@ class Greeting(unittest.TestCase):
     def test_empty_file_names(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'names.txt'
-            for contents in ('', '\n \t\n'):
-                source.write_text(contents)
+            for contents in ('', '\n \t\n', '\ufeff', '\ufeff\n \t\n'):
+                source.write_text(contents, encoding='utf-8')
                 for names, expected in (([], 'Hello, world!\n'),
                                         (['', ' \t'], 'Hello, world!\n'),
                                         (['Ann'], 'Hello, Ann!\n')):
@@ -73,6 +77,45 @@ class Greeting(unittest.TestCase):
                         result = self.run_cli([*names, '--from', str(source), *flags])
                         self.assertEqual((result.returncode, result.stdout, result.stderr),
                                          (0, expected.upper() if flags else expected, ''))
+
+    def test_noninitial_bom_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'names.txt'
+            source.write_text('\ufeff\ufeffAnn\nB\ufeffob\n\ufeffCy', encoding='utf-8')
+            result = self.run_cli(['\ufeffDee', '--from', str(source)])
+            self.assertEqual(
+                (result.returncode, result.stdout, result.stderr),
+                (0, 'Hello, \ufeffDee, \ufeffAnn, B\ufeffob and \ufeffCy!\n', ''),
+            )
+
+    @unittest.skipUnless(Path('/dev/stdin').exists(), '/dev/stdin is unavailable')
+    def test_nonseekable_file(self):
+        for contents, expected in (
+            ('Ann\n', 'Hello, Ann!\n'),
+            ('', 'Hello, world!\n'),
+            ('\ufeffAnn\n', 'Hello, Ann!\n'),
+            ('\ufeff', 'Hello, world!\n'),
+        ):
+            with self.subTest(contents=contents):
+                result = subprocess.run(
+                    [sys.executable, str(Path(app.__file__).resolve()),
+                     '--from', '/dev/stdin'],
+                    input=contents, capture_output=True, text=True, encoding='utf-8',
+                )
+                self.assertEqual((result.returncode, result.stdout, result.stderr),
+                                 (0, expected, ''))
+
+    def test_truncated_bom_is_invalid_utf8(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'names.txt'
+            for contents in (b'\xef', b'\xef\xbb'):
+                source.write_bytes(contents)
+                for names in ([], ['Ann']):
+                    with self.subTest(contents=contents, names=names):
+                        result = self.run_cli([*names, '--from', str(source)])
+                        self.assertEqual(result.returncode, 2)
+                        self.assertEqual(result.stdout, '')
+                        self.assertIn('Cannot read %s:' % source, result.stderr)
 
     def test_file_errors_print_no_greetings(self):
         with tempfile.TemporaryDirectory() as directory:
